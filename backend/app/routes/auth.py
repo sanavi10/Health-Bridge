@@ -47,11 +47,12 @@ def login(
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     access_token = create_access_token(
-        data={
-            "sub": db_user.email,
-            "role": db_user.role.value
-        }
-    )
+    data={
+        "sub": db_user.email,
+        "role": db_user.role.value,
+        "user_id": db_user.id
+    }
+)   
 
     return {
         "access_token": access_token,
