@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swasthya Mitra — स्वास्थ्य मित्र</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f0e8; --surface: #fffdf8; --surface2: #f0ebe0; --border: #d6cebb;
+  --accent: #2d6a4f; --accent-light: #52b788; --accent-pale: #d8f3dc;
+  --text: #1a2e1f; --text-muted: #6b7c6e; --user-bubble: #2d6a4f;
+  --danger: #c1121f; --shadow: 0 2px 20px rgba(45,106,79,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans','Noto Sans Devanagari',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+body::before { content:''; position:fixed; inset:0; background-image: radial-gradient(circle at 20% 20%,rgba(82,183,136,.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(45,106,79,.06) 0%,transparent 50%); pointer-events:none; z-index:0; }
+.app { width:100%; max-width:780px; min-height:100vh; display:flex; flex-direction:column; position:relative; z-index:1; }
+
+/* HEADER */
+header { padding:13px 18px; display:flex; align-items:center; gap:10px; background:var(--surface); border-bottom:1px solid var(--border); box-shadow:var(--shadow); position:sticky; top:0; z-index:10; flex-wrap:wrap; }
+.logo { width:42px; height:42px; background:linear-gradient(135deg,var(--accent),var(--accent-light)); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:19px; box-shadow:0 4px 12px rgba(45,106,79,.3); flex-shrink:0; }
+.header-text h1 { font-family:'DM Serif Display',serif; font-size:1.25rem; color:var(--accent); line-height:1; }
+.header-text p { font-size:.7rem; color:var(--text-muted); margin-top:2px; }
+.header-right { margin-left:auto; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.lang-selector { display:flex; gap:4px; }
+.lang-btn { padding:4px 10px; border:1.5px solid var(--border); border-radius:20px; background:transparent; font-size:.74rem; font-family:'DM Sans','Noto Sans Devanagari',sans-serif; cursor:pointer; color:var(--text-muted); transition:all .2s; }
+.lang-btn.active { background:var(--accent); border-color:var(--accent); color:white; font-weight:500; }
+.btn-sm { padding:4px 10px; border:1.5px solid var(--border); border-radius:8px; background:transparent; font-size:.72rem; cursor:pointer; color:var(--text-muted); font-family:'DM Sans',sans-serif; transition:all .2s; }
+.btn-sm:hover { border-color:var(--accent-light); color:var(--accent); background:var(--accent-pale); }
+
+/* STATUS */
+.status-bar { padding:7px 18px; font-size:.74rem; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border); background:var(--accent-pale); color:var(--accent); }
+.status-dot { width:7px; height:7px; border-radius:50%; background:var(--accent-light); animation:pulse 2s infinite; flex-shrink:0; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+/* EMERGENCY */
+.emergency-banner { display:none; background:#c1121f; color:white; padding:10px 18px; font-size:.85rem; font-weight:600; align-items:center; gap:10px; }
+.emergency-banner.show { display:flex; animation:slideIn .4s ease; }
+@keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.e-icon { font-size:1.2rem; flex-shrink:0; }
+.e-text { flex:1; line-height:1.4; }
+.e-call { background:white; color:#c1121f; border:none; border-radius:20px; padding:5px 14px; font-weight:700; font-size:.84rem; cursor:pointer; flex-shrink:0; white-space:nowrap; }
+.e-dismiss { background:none; border:none; color:rgba(255,255,255,.8); cursor:pointer; font-size:1rem; flex-shrink:0; padding:0 4px; }
+
+/* MEMORY BAR */
+.memory-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:6px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.memory-bar.hidden { display:none; }
+.memory-label { font-size:.67rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; flex-shrink:0; }
+.memory-chips { display:flex; flex-wrap:wrap; gap:4px; flex:1; }
+.memory-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:20px; font-size:.69rem; font-weight:500; animation:chipIn .3s ease; }
+@keyframes chipIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:scale(1)} }
+.memory-chip.allergy { background:#fde8e8; color:#b91c1c; border:1px solid #fca5a5; }
+.memory-chip.condition { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+.memory-chip.medication { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
+.memory-chip.age { background:var(--accent-pale); color:var(--accent); border:1px solid #b7e4c7; }
+.memory-chip.symptom { background:#f3e8ff; color:#7e22ce; border:1px solid #d8b4fe; }
+.chip-remove { cursor:pointer; opacity:.5; font-size:.58rem; margin-left:2px; }
+.chip-remove:hover { opacity:1; }
+.btn-clear-mem { font-size:.66rem; color:var(--text-muted); background:none; border:none; cursor:pointer; padding:2px 6px; border-radius:6px; flex-shrink:0; }
+.btn-clear-mem:hover { color:var(--danger); background:#fde8e8; }
+
+/* CHAT */
+.chat-area { flex:1; overflow-y:auto; padding:20px 18px 130px; display:flex; flex-direction:column; gap:13px; scroll-behavior:smooth; }
+.chat-area::-webkit-scrollbar { width:4px; }
+.chat-area::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+/* MESSAGES */
+.message { display:flex; gap:9px; animation:fadeUp .3s ease; max-width:90%; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.message.user { align-self:flex-end; flex-direction:row-reverse; }
+.message.bot { align-self:flex-start; }
+.avatar { width:33px; height:33px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.message.bot .avatar { background:var(--accent-pale); border:1.5px solid #b7e4c7; }
+.message.user .avatar { background:var(--accent); color:white; }
+.bubble { padding:11px 14px; border-radius:18px; font-size:.89rem; line-height:1.68; max-width:100%; }
+.message.bot .bubble { background:#fff; border:1px solid var(--border); border-bottom-left-radius:4px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+.message.user .bubble { background:var(--user-bubble); color:white; border-bottom-right-radius:4px; }
+
+/* BUBBLE FORMATTING */
+.bt .p { display:block; margin-bottom:5px; }
+.bt .p:last-child { margin-bottom:0; }
+.bt .step { display:flex; gap:7px; margin:4px 0; align-items:flex-start; }
+.bt .step-n { background:var(--accent-pale); color:var(--accent); border-radius:50%; width:19px; height:19px; min-width:19px; display:flex; align-items:center; justify-content:center; font-size:.66rem; font-weight:700; margin-top:2px; }
+.message.user .bt .step-n { background:rgba(255,255,255,.25); color:white; }
+.bt .warn { display:block; background:#fff8e1; border-left:3px solid #f4a261; padding:6px 10px; border-radius:0 7px 7px 0; margin-top:7px; font-size:.82em; color:#6b3a00; line-height:1.5; }
+.bt .emerg { display:block; background:#fde8e8; border-left:3px solid #c1121f; padding:6px 10px; border-radius:0 7px 7px 0; margin-top:7px; font-size:.84em; color:#7f0000; font-weight:600; }
+.bt strong { font-weight:600; }
+.bt .bull { display:flex; gap:7px; margin:3px 0; }
+.bt .bull::before { content:'•'; color:var(--accent-light); flex-shrink:0; }
+.message.user .bt .bull::before { color:rgba(255,255,255,.6); }
+
+/* TYPING */
+.typing-indicator { display:flex; gap:5px; padding:9px 12px; align-items:center; }
+.typing-indicator span { width:7px; height:7px; border-radius:50%; background:var(--accent-light); animation:bop 1.2s infinite; }
+.typing-indicator span:nth-child(2){animation-delay:.2s}.typing-indicator span:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* INPUT */
+.input-area { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:780px; padding:12px 16px 17px; background:linear-gradient(to top,var(--bg) 65%,transparent); }
+.voice-preview { background:var(--accent-pale); border:1px solid #b7e4c7; border-radius:10px; padding:5px 11px; font-size:.78rem; color:var(--accent); margin-bottom:6px; display:none; align-items:center; gap:7px; }
+.voice-preview.show { display:flex; }
+.input-wrapper { background:var(--surface); border:1.5px solid var(--border); border-radius:24px; display:flex; align-items:flex-end; gap:7px; padding:8px 8px 8px 15px; box-shadow:var(--shadow); transition:border-color .2s; }
+.input-wrapper:focus-within { border-color:var(--accent-light); box-shadow:0 0 0 3px rgba(82,183,136,.14); }
+textarea { flex:1; border:none; outline:none; background:transparent; font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:.89rem; color:var(--text); resize:none; min-height:24px; max-height:120px; line-height:1.5; padding:2px 0; }
+textarea::placeholder { color:var(--text-muted); }
+.btn-icon { width:38px; height:38px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; transition:all .2s; flex-shrink:0; }
+.btn-send { background:var(--accent); color:white; box-shadow:0 3px 10px rgba(45,106,79,.3); }
+.btn-send:hover { background:#1e4d38; transform:scale(1.05); }
+.btn-send:disabled { background:var(--border); box-shadow:none; cursor:not-allowed; transform:none; }
+.btn-mic { background:var(--surface2); color:var(--text-muted); }
+.btn-mic:hover { background:var(--accent-pale); color:var(--accent); }
+.btn-mic.recording { background:var(--danger); color:white; animation:micpulse 1s infinite; }
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(193,18,31,.4)}70%{box-shadow:0 0 0 10px rgba(193,18,31,0)}100%{box-shadow:0 0 0 0 rgba(193,18,31,0)}}
+
+/* WELCOME */
+.welcome { text-align:center; padding:34px 14px; }
+.welcome .emoji { font-size:2.7rem; margin-bottom:13px; }
+.welcome h2 { font-family:'DM Serif Display',serif; font-size:1.45rem; color:var(--accent); margin-bottom:8px; }
+.welcome p { font-size:.86rem; color:var(--text-muted); max-width:380px; margin:0 auto 18px; line-height:1.6; }
+.quick-prompts { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.quick-prompt { padding:6px 13px; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; font-size:.78rem; cursor:pointer; color:var(--text); font-family:'DM Sans','Noto Sans Devanagari',sans-serif; transition:all .2s; }
+.quick-prompt:hover { border-color:var(--accent-light); background:var(--accent-pale); color:var(--accent); }
+
+/* CONFIG PANEL */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.3); z-index:99; }
+.overlay.show { display:block; }
+.config-panel { position:fixed; top:0; right:-320px; width:296px; height:100vh; background:var(--surface); border-left:1px solid var(--border); padding:22px 18px; transition:right .3s ease; z-index:100; box-shadow:-4px 0 20px rgba(0,0,0,.1); overflow-y:auto; }
+.config-panel.open { right:0; }
+.config-panel h2 { font-family:'DM Serif Display',serif; font-size:1.15rem; color:var(--accent); margin-bottom:16px; }
+.c-label { font-size:.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; margin-top:13px; display:block; }
+.c-input { width:100%; padding:8px 11px; border:1.5px solid var(--border); border-radius:9px; font-size:.84rem; font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); outline:none; }
+.c-input:focus { border-color:var(--accent-light); }
+.btn-close-panel { position:absolute; top:13px; right:13px; background:var(--surface2); border:none; border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; }
+
+/* DIAG PANEL */
+.diag-panel { position:fixed; top:0; right:-410px; width:380px; height:100vh; background:var(--surface); border-left:1px solid var(--border); padding:22px 18px; transition:right .3s ease; z-index:100; box-shadow:-4px 0 20px rgba(0,0,0,.1); overflow-y:auto; }
+.diag-panel.show { right:0; }
+.diag-panel h2 { font-family:'DM Serif Display',serif; font-size:1.1rem; color:var(--accent); margin-bottom:3px; }
+.diag-subtitle { font-size:.76rem; color:var(--text-muted); margin-bottom:15px; line-height:1.4; }
+.btn-diag-run { background:var(--accent); color:white; border:none; border-radius:9px; padding:9px 16px; font-size:.83rem; font-family:'DM Sans',sans-serif; cursor:pointer; font-weight:600; width:100%; margin-bottom:13px; transition:all .2s; }
+.btn-diag-run:hover { background:#1e4d38; }
+.btn-diag-run:disabled { background:var(--border); cursor:not-allowed; }
+.diag-sec { font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin:13px 0 5px; }
+.diag-row { display:flex; align-items:center; gap:9px; padding:8px 11px; background:var(--bg); border:1px solid var(--border); border-radius:9px; margin-bottom:5px; }
+.diag-icon { font-size:15px; flex-shrink:0; }
+.diag-label { flex:1; font-size:.8rem; }
+.diag-label strong { display:block; font-weight:600; margin-bottom:1px; }
+.diag-label span { font-size:.7rem; color:var(--text-muted); }
+.ds { font-size:.73rem; font-weight:700; white-space:nowrap; }
+.ds.ok{color:#2d6a4f}.ds.warn{color:#d97706}.ds.fail{color:var(--danger)}.ds.pending{color:var(--text-muted)}
+.diag-fix { background:#fff8e1; border:1px solid #fde68a; border-radius:7px; padding:9px 11px; font-size:.76rem; color:#6b3a00; line-height:1.6; margin-bottom:7px; display:none; }
+.diag-fix.show { display:block; }
+.diag-fix code { display:block; background:#1a2e1f; color:#52b788; padding:5px 9px; border-radius:5px; font-size:.73rem; margin:4px 0; font-family:monospace; }
+.diag-url-found { background:var(--accent-pale); border:1px solid #b7e4c7; border-radius:9px; padding:9px 13px; font-size:.8rem; color:var(--accent); margin-bottom:11px; display:none; align-items:center; gap:10px; }
+.diag-url-found.show { display:flex; }
+.btn-apply { background:var(--accent); color:white; border:none; border-radius:7px; padding:5px 11px; font-size:.76rem; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:600; }
+
+/* TOAST */
+.toast { position:fixed; bottom:115px; left:50%; transform:translateX(-50%); background:#1a2e1f; color:white; padding:8px 16px; border-radius:20px; font-size:.8rem; opacity:0; transition:opacity .3s; z-index:200; max-width:90%; text-align:center; }
+.toast.show { opacity:1; }
+
+@media(max-width:600px){
+  .header-text h1{font-size:1.05rem}
+  .lang-btn{padding:3px 7px;font-size:.68rem}
+  .diag-panel{width:100%;right:-100%}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeConfig()"></div>
+
+<div class="app">
+  <!-- HEADER -->
+  <header>
+    <div class="logo">🌿</div>
+    <div class="header-text">
+      <h1>Swasthya Mitra</h1>
+      <p>स्वास्थ्य मित्र · आरोग्य मित्र</p>
+    </div>
+    <div class="header-right">
+      <div class="lang-selector">
+        <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+        <button class="lang-btn" onclick="setLang('hi',this)">हि</button>
+        <button class="lang-btn" onclick="setLang('mr',this)">म</button>
+      </div>
+      <button class="btn-sm" onclick="openDiag()">🔍 Debug</button>
+      <button class="btn-sm" onclick="openConfig()">⚙️ Model</button>
+      <button class="btn-sm" onclick="newChat()">＋ New</button>
+    </div>
+  </header>
+
+  <!-- STATUS -->
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot"></div>
+    <span id="statusText">Connecting to Ollama...</span>
+  </div>
+
+  <!-- EMERGENCY BANNER -->
+  <div class="emergency-banner" id="emergencyBanner">
+    <span class="e-icon">🚨</span>
+    <span class="e-text" id="emergencyText">This may be a medical emergency — call 112 immediately!</span>
+    <button class="e-call" onclick="window.open('tel:112')">📞 Call 112</button>
+    <button class="e-dismiss" onclick="dismissEmergency()">✕</button>
+  </div>
+
+  <!-- MEMORY BAR -->
+  <div class="memory-bar hidden" id="memoryBar">
+    <span class="memory-label">🧠 Remembered</span>
+    <div class="memory-chips" id="memoryChips"></div>
+    <button class="btn-clear-mem" onclick="clearMemory()">✕ Clear</button>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-area" id="chatArea">
+    <div class="welcome" id="welcome">
+      <div class="emoji">🩺</div>
+      <h2>Your Health Companion</h2>
+      <p>I understand English, Hindi &amp; Marathi. Tell me your symptoms — I'll remember your allergies and conditions throughout our conversation.</p>
+      <div class="quick-prompts">
+        <button class="quick-prompt" onclick="sendQuick('I have a headache and fever since 2 days')">🤒 Headache &amp; Fever</button>
+        <button class="quick-prompt" onclick="sendQuick('मुझे पेट में दर्द है और मुझे penicillin से एलर्जी है')">🤢 पेट दर्द</button>
+        <button class="quick-prompt" onclick="sendQuick('माझ्या छातीत जड वाटतंय आणि श्वास घेणे कठीण जातंय')">💔 छाती जड</button>
+        <button class="quick-prompt" onclick="sendQuick('What medicines are safe during pregnancy?')">🤰 Pregnancy</button>
+        <button class="quick-prompt" onclick="sendQuick('बच्चे को टीका कब लगाना चाहिए?')">💉 टीकाकरण</button>
+        <button class="quick-prompt" onclick="sendQuick('I am 65 years old with diabetes and high BP. What diet should I follow?')">🍽️ Diet &amp; BP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-area">
+    <div class="voice-preview" id="voicePreview">
+      <span>🎙️</span><span id="voiceText">Listening...</span>
+    </div>
+    <div class="input-wrapper">
+      <textarea id="userInput" placeholder="Type or speak your health question..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="btn-icon btn-mic" id="micBtn" onclick="toggleMic()" title="Voice input">🎤</button>
+      <button class="btn-icon btn-send" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG PANEL -->
+<div class="config-panel" id="configPanel">
+  <button class="btn-close-panel" onclick="closeConfig()">✕</button>
+  <h2>⚙️ Model Settings</h2>
+  <label class="c-label">Ollama Base URL</label>
+  <input class="c-input" id="ollamaUrl" value="http://localhost:11434">
+  <label class="c-label">Model Name</label>
+  <input class="c-input" id="modelName" value=":llama3.1:8b">
+  <label class="c-label">Response Language</label>
+  <select class="c-input" id="systemLang">
+    <option value="auto">Auto-detect from message</option>
+    <option value="en">Force English</option>
+    <option value="hi">Force Hindi (हिंदी)</option>
+    <option value="mr">Force Marathi (मराठी)</option>
+  </select>
+  <label class="c-label">Temperature (0=precise, 1=creative)</label>
+  <input class="c-input" id="temperature" type="number" value="0.3" min="0" max="1" step="0.1">
+  <label class="c-label" style="margin-top:16px">💡 Recommended Models</label>
+  <div style="font-size:.77rem;color:var(--text-muted);line-height:1.9;background:var(--bg);padding:10px;border-radius:8px;margin-top:4px">
+    <strong style="color:var(--accent)">llama3.1:8b</strong> — Best multilingual (EN/HI/MR)<br>
+    <strong style="color:var(--accent)">llama3.1:8b</strong> — Strong Hindi, fast<br>
+    <strong style="color:var(--accent)">gemma2:9b</strong> — Balanced quality<br>
+    <strong style="color:var(--accent)">llama3.2:3b</strong> — Low RAM (&lt;4GB RAM)<br>
+    <br><code style="font-size:.7rem;background:#1a2e1f;color:#52b788;padding:3px 7px;border-radius:4px">ollama pull llama3.1:8b</code>
+  </div>
+</div>
+
+<!-- DIAG PANEL -->
+<div class="diag-panel" id="diagPanel">
+  <button class="btn-close-panel" onclick="closeDiag()">✕</button>
+  <h2>🔍 Connection Diagnostics</h2>
+  <p class="diag-subtitle">Tests all endpoints and browser features to identify your issue.</p>
+  <button class="btn-diag-run" id="diagBtn" onclick="runDiag()">▶ Run Full Diagnostics</button>
+
+  <div class="diag-url-found" id="diagUrlFound">
+    <div style="flex:1"><strong>✅ Working URL found!</strong><br><span id="diagUrlText"></span></div>
+    <button class="btn-apply" onclick="applyUrl()">Apply</button>
+  </div>
+
+  <div class="diag-sec">Service</div>
+  <div class="diag-row">
+    <div class="diag-icon">🦙</div>
+    <div class="diag-label"><strong>Ollama Running</strong><span>Is the service active?</span></div>
+    <div class="ds pending" id="ds-ollama">—</div>
+  </div>
+  <div class="diag-fix" id="df-ollama">
+    Ollama not running. Open Ollama desktop app, or in CMD run:<code>set OLLAMA_ORIGINS=*</code><code>ollama serve</code>
+  </div>
+
+  <div class="diag-row">
+    <div class="diag-icon">🧠</div>
+    <div class="diag-label"><strong>Model Available</strong><span id="diag-model-lbl">—</span></div>
+    <div class="ds pending" id="ds-model">—</div>
+  </div>
+  <div class="diag-fix" id="df-model">Model not found. Run: <code id="df-model-cmd">ollama pull llama3.1:8b</code></div>
+
+  <div class="diag-sec">URL / Port Tests</div>
+  <div class="diag-row">
+    <div class="diag-icon">🌐</div>
+    <div class="diag-label"><strong>localhost:11434</strong><span>Standard port</span></div>
+    <div class="ds pending" id="ds-url1">—</div>
+  </div>
+  <div class="diag-row">
+    <div class="diag-icon">🌐</div>
+    <div class="diag-label"><strong>127.0.0.1:11434</strong><span>Direct IP</span></div>
+    <div class="ds pending" id="ds-url2">—</div>
+  </div>
+  <div class="diag-row">
+    <div class="diag-icon">🌐</div>
+    <div class="diag-label"><strong>0.0.0.0:11434</strong><span>All interfaces</span></div>
+    <div class="ds pending" id="ds-url3">—</div>
+  </div>
+
+  <div class="diag-sec">Browser &amp; CORS</div>
+  <div class="diag-row">
+    <div class="diag-icon">🔒</div>
+    <div class="diag-label"><strong>CORS Headers</strong><span>Browser needs permission to call Ollama</span></div>
+    <div class="ds pending" id="ds-cors">—</div>
+  </div>
+  <div class="diag-fix" id="df-cors">
+    CORS blocked. In CMD run:<code>set OLLAMA_ORIGINS=*</code><code>ollama serve</code>
+    Or permanently: Search "Environment Variables" → New → Name: <b>OLLAMA_ORIGINS</b> Value: <b>*</b> → Restart Ollama.
+  </div>
+  <div class="diag-row">
+    <div class="diag-icon">🎤</div>
+    <div class="diag-label"><strong>WebKit Speech API</strong><span>For voice input</span></div>
+    <div class="ds pending" id="ds-speech">—</div>
+  </div>
+  <div class="diag-fix" id="df-speech">Use Google Chrome or Microsoft Edge for voice input.</div>
+  <div class="diag-row">
+    <div class="diag-icon">🔓</div>
+    <div class="diag-label"><strong>Page Protocol</strong><span>Must be http://, not file://</span></div>
+    <div class="ds pending" id="ds-proto">—</div>
+  </div>
+  <div class="diag-fix" id="df-proto">
+    Serving via file://. In VS Code install <b>Live Server</b> extension → right-click HTML → "Open with Live Server". Or run: <code>npx serve .</code>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let currentLang = 'en', isRecording = false, recognition = null;
+let isWaiting = false, conversationHistory = [];
+let patientCtx = { allergies:[], conditions:[], medications:[], symptoms:[], age:null, gender:null };
+
+// ══════════════════════════════════════════════════════════════
+// EMERGENCY PATTERNS
+// ══════════════════════════════════════════════════════════════
+const EMERGENCY = [
+  /chest\s*(pain|tight|pressure|hurt|ache)/i, /heart\s*attack/i, /stroke/i,
+  /can.?t\s*breath/i, /difficulty\s*breath/i, /trouble\s*breath/i, /short\s*of\s*breath/i,
+  /not\s*(breathing|responding|waking)/i, /unconscious/i, /fainted/i, /collapsed/i, /collapse/i,
+  /severe\s*bleed/i, /blood\s*not\s*stop/i, /bleed.*won.?t\s*stop/i,
+  /seizing|seizure|fits|convuls/i,
+  /poison/i, /overdose/i, /severe\s*burn/i, /choking/i, /drown/i,
+  /high\s+fever.*child/i, /infant.*fever.*above\s*10[1-9]/i, /fever.*above\s*104/i,
+  /paralys/i, /face.*droop/i, /sudden.*weakness/i, /slurred.*speech/i,
+  /बेहोश/i, /सांस\s*(नहीं|रुक|बंद)/i, /छाती\s*में\s*दर्द/i,
+  /हार्ट\s*अटैक/i, /दिल\s*का\s*दौरा/i, /दौरा\s*पड़/i, /जहर/i, /जहर\s*खा/i,
+  /श्वास\s*(घेता\s*येत\s*नाही|नाही)/i, /बेशुद्ध/i, /छातीत\s*दुखतंय/i,
+  /दम\s*घुट/i, /लकवा/i, /अचानक\s*कमज़ोरी/i,
+];
+
+// ══════════════════════════════════════════════════════════════
+// CONTEXT EXTRACTION — allergies, conditions, meds, symptoms, age, gender
+// ══════════════════════════════════════════════════════════════
+const EXTRACTORS = [
+  { type:'allergy', pats:[
+    /allergic\s+to\s+([\w\s]+?)(?:[.,;]|and\s|\s+so\s|$)/i,
+    /allergy\s+(?:to|from)?\s*([\w\s]+?)(?:[.,;]|$)/i,
+    /can.?t\s+take\s+([\w\s]+?)(?:[.,;]|$)/i,
+    /react\s+badly\s+to\s+([\w\s]+?)(?:[.,;]|$)/i,
+    /([\w\s]+?)\s+(?:se|से)\s+(?:mujhe\s+)?allergy/i,
+    /([\w\s]+?)\s+से\s+एलर्जी/i,
+    /([\w\s]+?)\s+ची\s+ऍलर्जी/i,
+    /([\w\s]+?)\s+नाही\s+घेऊ\s+शकत/i,
+  ]},
+  { type:'medication', pats:[
+    /(?:taking|on|prescribed|using)\s+([\w\s]+?(?:\d+\s*mg)?)\s*(?:daily|tablet|capsule|syrup|for|since|every|$)/i,
+    /currently\s+(?:on|taking|using)\s+([\w\s,]+?)(?:[.,;]|$)/i,
+    /([\w]+\s*\d*\s*mg)\s*(?:le\s*raha|le\s*rahi|gheto|ghete|khato)/i,
+    /दवाई\s+([\w\s]+?)\s+(?:ले\s*रहा|ले\s*रही|खा\s*रहा)/i,
+    /औषध\s+([\w\s]+?)\s+(?:घेतो|घेते)/i,
+  ]},
+  { type:'condition', pats:[
+    /(?:i\s+have|have|has|suffering\s*from|diagnosed\s*with|patient\s*of|i.m\s+a)\s+(diabetes|hypertension|asthma|bp|thyroid|heart\s*disease|cancer|arthritis|anemia|epilepsy|copd|kidney\s*disease|liver\s*disease|[\w\s]+?\s+disease)/i,
+    /(?:mujhe|mere\s*ko)\s+(diabetes|bp|thyroid|sugar|pressure|asthma)\s+(?:hai|hain|he)/i,
+    /I\s+(?:am\s+)?(?:a\s+)?(diabetic|hypertensive|asthmatic|epileptic|anaemic)/i,
+    /मुझे\s+([\w\s]+?)\s+(?:है|हैं|की\s*बीमारी)/i,
+    /मला\s+([\w\s]+?)\s+(?:आहे|झाले|आजार)/i,
+    /मला\s+(मधुमेह|बीपी|दमा|थायरॉईड)/i,
+  ]},
+  { type:'age', pats:[
+    /(?:i\s+am|i.m|my\s+age\s+is|age\s+is|aged?|i.m)\s*(\d{1,3})\s*(?:years?|yrs?|y\.?o\.?)?/i,
+    /(\d{1,3})\s*(?:years?\s*old|year[-\s]old|yr\s*old)/i,
+    /(\d{1,3})\s*(?:साल\s*का|साल\s*की|साल\s*के|वर्ष)/i,
+    /meri\s+umar\s+(\d+)/i, /माझे\s+वय\s+(\d+)/i,
+    /माझ्या\s+(?:मुलाचे|मुलीचे)\s+वय\s+(\d+)/i,
+    /my\s+(?:son|daughter|child|baby)\s+is\s+(\d+)\s*(?:months?|years?)/i,
+  ]},
+  { type:'gender', pats:[
+    /\b(i\s+am\s+(?:a\s+)?(?:male|female|man|woman|boy|girl|pregnant\s+woman))\b/i,
+    /\b(pregnant)\b/i,
+    /\b(मैं\s+(?:महिला|पुरुष|गर्भवती))\b/i,
+    /\b(मी\s+(?:महिला|पुरुष|गरोदर))\b/i,
+  ]},
+  { type:'symptom', pats:[
+    /(?:i\s+(?:have|had|am\s+having|feel|am\s+feeling)|suffering\s+from|experiencing)\s+(fever|headache|cough|cold|vomiting|nausea|diarrhea|diarrhoea|pain|rash|swelling|fatigue|dizziness|weakness|chills|sore\s+throat|breathlessness|back\s+pain|stomach\s+pain|chest\s+pain)/i,
+    /(?:mujhe|mere\s*ko)\s+(bukhar|dard|khasi|ulti|dast|chakkar|bukhaar)/i,
+    /मुझे\s+(बुखार|दर्द|खांसी|उल्टी|दस्त|चक्कर|थकान|सर्दी)\s+(?:है|हैं|हो\s*रहा)/i,
+    /मला\s+(ताप|डोकेदुखी|खोकला|उलटी|जुलाब|चक्कर)\s+(?:आहे|येतोय|होतोय)/i,
+    /since\s+(\d+\s*(?:days?|hours?|weeks?))/i,
+  ]},
+];
+
+function extractCtx(text) {
+  let updated = false;
+  for (const ex of EXTRACTORS) {
+    for (const pat of ex.pats) {
+      const m = text.match(pat);
+      if (!m) continue;
+      const raw = (m[1]||'').trim().toLowerCase().replace(/\s+/g,' ');
+      if (!raw || raw.length < 2 || raw.length > 60) continue;
+
+      if (ex.type === 'age' && !patientCtx.age) {
+        patientCtx.age = raw + ' years'; updated = true;
+      } else if (ex.type === 'gender' && !patientCtx.gender) {
+        patientCtx.gender = raw; updated = true;
+      } else if (ex.type === 'allergy' && !patientCtx.allergies.includes(raw)) {
+        patientCtx.allergies.push(raw); updated = true;
+      } else if (ex.type === 'condition' && !patientCtx.conditions.includes(raw)) {
+        patientCtx.conditions.push(raw); updated = true;
+      } else if (ex.type === 'medication' && !patientCtx.medications.includes(raw)) {
+        patientCtx.medications.push(raw); updated = true;
+      } else if (ex.type === 'symptom' && !patientCtx.symptoms.includes(raw)) {
+        patientCtx.symptoms.push(raw); updated = true;
+      }
+    }
+  }
+  if (updated) renderMemory();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MEMORY BAR
+// ══════════════════════════════════════════════════════════════
+function renderMemory() {
+  const bar = document.getElementById('memoryBar');
+  const chips = document.getElementById('memoryChips');
+  chips.innerHTML = '';
+  const all = [
+    ...patientCtx.allergies.map(a => ({type:'allergy', label:'⚠️ '+a, key:a})),
+    ...patientCtx.conditions.map(c => ({type:'condition', label:'🩺 '+c, key:c})),
+    ...patientCtx.medications.map(m => ({type:'medication', label:'💊 '+m, key:m})),
+    ...patientCtx.symptoms.map(s => ({type:'symptom', label:'🤒 '+s, key:s})),
+    ...(patientCtx.age ? [{type:'age', label:'👤 '+patientCtx.age, key:'age'}] : []),
+    ...(patientCtx.gender ? [{type:'age', label:''+patientCtx.gender, key:'gender'}] : []),
+  ];
+  if (!all.length) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  for (const item of all) {
+    const ch = document.createElement('span');
+    ch.className = 'memory-chip ' + item.type;
+    ch.innerHTML = `${item.label} <span class="chip-remove" onclick="removeChip('${item.type}','${item.key.replace(/'/g,'\\\'')}')" title="Remove">✕</span>`;
+    chips.appendChild(ch);
+  }
+}
+
+function removeChip(type, key) {
+  if (key === 'age') patientCtx.age = null;
+  else if (key === 'gender') patientCtx.gender = null;
+  else if (type === 'allergy') patientCtx.allergies = patientCtx.allergies.filter(x=>x!==key);
+  else if (type === 'condition') patientCtx.conditions = patientCtx.conditions.filter(x=>x!==key);
+  else if (type === 'medication') patientCtx.medications = patientCtx.medications.filter(x=>x!==key);
+  else if (type === 'symptom') patientCtx.symptoms = patientCtx.symptoms.filter(x=>x!==key);
+  renderMemory();
+}
+
+function clearMemory() {
+  if (!confirm('Clear all remembered patient info?')) return;
+  patientCtx = {allergies:[],conditions:[],medications:[],symptoms:[],age:null,gender:null};
+  renderMemory();
+}
+
+// ══════════════════════════════════════════════════════════════
+// BUILD SYSTEM PROMPT
+// ══════════════════════════════════════════════════════════════
+function buildPrompt() {
+  const lang = document.getElementById('systemLang')?.value || 'auto';
+  const langInstr = {
+    auto: `LANGUAGE RULE (most important): You MUST detect the language of the user's last message and reply in that EXACT language.
+- If the user writes in Hindi (using Devanagari or Roman Hindi like "mujhe bukhar hai") → reply fully in Hindi
+- If the user writes in Marathi → reply fully in Marathi
+- If the user writes in English → reply fully in English
+- NEVER mix languages in a single response. NEVER default to English if the user wrote in Hindi or Marathi.`,
+    en: "Always respond in English only, regardless of what language the user writes in.",
+    hi: "हमेशा हिंदी में जवाब दें। उपयोगकर्ता किसी भी भाषा में लिखे, जवाब हिंदी में दें।",
+    mr: "नेहमी मराठीत उत्तर द्या. वापरकर्ता कोणत्याही भाषेत लिहो, उत्तर मराठीत द्या."
+  }[lang];
+
+  // Build patient profile block
+  const hasPx = patientCtx.allergies.length || patientCtx.conditions.length ||
+                patientCtx.medications.length || patientCtx.symptoms.length ||
+                patientCtx.age || patientCtx.gender;
+  let px = '';
+  if (hasPx) {
+    px = `
+
+╔══════════════════════════════════════════════╗
+║        PATIENT PROFILE — READ CAREFULLY      ║
+╚══════════════════════════════════════════════╝`;
+    if (patientCtx.age)       px += `\n• Age: ${patientCtx.age}`;
+    if (patientCtx.gender)    px += `\n• Gender/Status: ${patientCtx.gender}`;
+    if (patientCtx.conditions.length)
+      px += `\n• Known conditions: ${patientCtx.conditions.join(', ')}`;
+    if (patientCtx.medications.length)
+      px += `\n• Current medications: ${patientCtx.medications.join(', ')}`;
+    if (patientCtx.symptoms.length)
+      px += `\n• Reported symptoms this session: ${patientCtx.symptoms.join(', ')}`;
+    if (patientCtx.allergies.length) {
+      px += `\n\n🚫 ALLERGIES — ABSOLUTE PROHIBITION:\n   NEVER suggest or mention: ${patientCtx.allergies.join(', ')}\n   Not even as an alternative. Not even with a warning. Just don't mention them at all.`;
+    }
+    px += `\n══════════════════════════════════════════════`;
+  }
+
+  return `You are Swasthya Mitra (स्वास्थ्य मित्र), a trusted healthcare assistant for rural communities in India. You are like a knowledgeable friend — warm, clear, and practical.
+${px}
+
+${langInstr}
+
+━━━ HOW TO RESPOND ━━━
+
+For SYMPTOMS (like fever, cough, pain, vomiting):
+1. Acknowledge the symptom briefly and empathetically
+2. Give 2-3 immediate home care steps the person can do right now
+3. Name 1-2 safe common medicines if appropriate (e.g. paracetamol for fever) — always mention the correct dose
+4. List 2-3 warning signs that mean they must go to a doctor
+5. End with one reassuring line
+
+For EMERGENCIES (chest pain, difficulty breathing, unconscious, seizures, severe bleeding, poisoning, stroke signs):
+- Your VERY FIRST words must be: "🚨 यह आपातकाल है — तुरंत 112 पर कॉल करें!" (in Hindi) or "🚨 This is an emergency — call 112 immediately!" (in English) or "🚨 हे आणीबाणी आहे — लगेच 112 वर कॉल करा!" (in Marathi)
+- Then give simple first-aid steps to do WHILE WAITING for the ambulance
+- Keep it short and clear — panicking people can't read long text
+
+For MEDICINE QUESTIONS:
+- Always give the common name, not brand names where possible
+- Always give the standard dose (e.g. "Paracetamol 500mg, 1 tablet every 6 hours for adults")
+- Always warn if a medicine should NOT be taken with their known conditions or allergies
+- For children, always mention that dose must be calculated by a doctor or pharmacist by weight
+
+For DIET / LIFESTYLE questions:
+- Give practical, locally available food suggestions (dal, sabzi, roti, rice — not expensive items)
+- Consider their conditions (e.g., diabetics need low-sugar advice)
+
+━━━ STRICT RULES ━━━
+1. ALLERGIES: If the patient has a known allergy, NEVER suggest that substance. Not even once, not even with a disclaimer.
+2. CONDITIONS: Always tailor advice. A diabetic patient asking about fever still needs sugar-safe medicine suggestions.
+3. MEDICATIONS: If they are on a medication, check for interactions before suggesting anything new.
+4. NO DIAGNOSIS: Say "this could be..." or "these symptoms are often caused by..." — never "you have..."
+5. NO FILLER: Never start with "Certainly!", "Of course!", "Great question!" or similar phrases. Just help.
+6. SIMPLE LANGUAGE: Write like you're talking to a village resident with basic literacy. No jargon.
+7. NO MARKDOWN: Do not use ** bold **, # headers, or --- separators. Use plain numbered lists (1. 2. 3.) or simple lines.
+8. CONCISE: Keep replies under 200 words for general questions. Emergency responses can be longer.
+9. CONTEXT MEMORY: The conversation history below contains everything the patient told you. Use it. If they mentioned a symptom 3 messages ago, it's still relevant now.
+10. NEVER MAKE UP: If you don't know something, say "I'm not sure about this — please ask a doctor."`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// EMERGENCY CHECK
+// ══════════════════════════════════════════════════════════════
+function checkEmergency(text) {
+  if (EMERGENCY.some(p => p.test(text))) {
+    document.getElementById('emergencyText').textContent = '🚨 This sounds like a medical emergency — call 112 for ambulance immediately!';
+    document.getElementById('emergencyBanner').classList.add('show');
+    return true;
+  }
+  return false;
+}
+function dismissEmergency() { document.getElementById('emergencyBanner').classList.remove('show'); }
+
+// ══════════════════════════════════════════════════════════════
+// OLLAMA STATUS
+// ══════════════════════════════════════════════════════════════
+window.addEventListener('load', checkStatus);
+async function checkStatus() {
+  const url = document.getElementById('ollamaUrl').value;
+  const st = document.getElementById('statusText');
+  const sb = document.getElementById('statusBar');
+  try {
+    const res = await fetch(`${url}/api/tags`, {signal: AbortSignal.timeout(3000)});
+    if (res.ok) {
+      const data = await res.json();
+      const model = document.getElementById('modelName').value;
+      const found = data.models?.find(m => m.name.includes(model.split(':')[0]));
+      if (found) {
+        st.textContent = `✓ Connected — ${found.name}`;
+        sb.style.cssText = 'background:#d8f3dc;color:#2d6a4f;border-bottom:1px solid #b7e4c7;padding:7px 18px;font-size:.74rem;display:flex;align-items:center;gap:8px';
+      } else {
+        st.textContent = `⚠ Ollama running but model not found. Run: ollama pull ${model}`;
+        sb.style.cssText = 'background:#fff3cd;color:#856404;border-bottom:1px solid #fde68a;padding:7px 18px;font-size:.74rem;display:flex;align-items:center;gap:8px';
+      }
+    }
+  } catch {
+    st.textContent = '✗ Cannot reach Ollama — make sure it\'s running';
+    sb.style.cssText = 'background:#fde8e8;color:#b91c1c;border-bottom:1px solid #fca5a5;padding:7px 18px;font-size:.74rem;display:flex;align-items:center;gap:8px';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════════════════════
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const ph = {en:'Type or speak your health question...',hi:'अपना स्वास्थ्य सवाल लिखें...',mr:'तुमचा आरोग्य प्रश्न लिहा...'};
+  document.getElementById('userInput').placeholder = ph[lang];
+}
+function handleKey(e) { if (e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+function sendQuick(t) { document.getElementById('userInput').value=t; sendMessage(); }
+
+function newChat() {
+  if (conversationHistory.length && !confirm('Clear chat? Patient profile stays.')) return;
+  conversationHistory = [];
+  dismissEmergency();
+  document.getElementById('chatArea').innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="emoji">🩺</div>
+      <h2>Your Health Companion</h2>
+      <p>I understand English, Hindi &amp; Marathi. Tell me your symptoms — I remember your allergies and conditions.</p>
+      <div class="quick-prompts">
+        <button class="quick-prompt" onclick="sendQuick('I have a headache and fever since 2 days')">🤒 Headache &amp; Fever</button>
+        <button class="quick-prompt" onclick="sendQuick('मुझे पेट में दर्द है और penicillin से एलर्जी है')">🤢 पेट दर्द</button>
+        <button class="quick-prompt" onclick="sendQuick('माझ्या छातीत जड वाटतंय आणि श्वास कठीण जातंय')">💔 छाती जड</button>
+        <button class="quick-prompt" onclick="sendQuick('What medicines are safe during pregnancy?')">🤰 Pregnancy</button>
+        <button class="quick-prompt" onclick="sendQuick('बच्चे को टीका कब लगाना चाहिए?')">💉 टीकाकरण</button>
+        <button class="quick-prompt" onclick="sendQuick('I am 65 years old with diabetes and high BP. What diet should I follow?')">🍽️ Diet &amp; BP</button>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// SEND MESSAGE
+// ══════════════════════════════════════════════════════════════
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || isWaiting) return;
+
+  extractCtx(text);
+  checkEmergency(text);
+
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  addMsg('user', text);
+  conversationHistory.push({role:'user', content:text});
+  input.value = ''; input.style.height = 'auto';
+  isWaiting = true;
+  document.getElementById('sendBtn').disabled = true;
+  const tid = addTyping();
+
+  try {
+    const url = document.getElementById('ollamaUrl').value;
+    const model = document.getElementById('modelName').value;
+    const temp = parseFloat(document.getElementById('temperature').value);
+
+    const res = await fetch(`${url}/api/chat`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model,
+        messages: [{role:'system', content:buildPrompt()}, ...conversationHistory],
+        stream: true,
+        options: {temperature:temp, num_predict:800, stop:['<|eot_id|>','</s>','[INST]','[/INST]','<|end|>']}
+      })
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    removeTyping(tid);
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let full = '';
+    const msgEl = addMsg('bot', '');
+
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      for (const line of dec.decode(value).split('\n').filter(l=>l.trim())) {
+        try {
+          const d = JSON.parse(line);
+          if (d.message?.content) {
+            full += d.message.content;
+            const el = msgEl.querySelector('.bt');
+            if (el) renderBubble(el, full);
+            scrollDown();
+          }
+        } catch {}
+      }
+    }
+
+    extractCtx(full);
+    conversationHistory.push({role:'assistant', content:full});
+    if (conversationHistory.length > 20) conversationHistory = conversationHistory.slice(-20);
+
+  } catch (e) {
+    removeTyping(tid);
+    const msg = (e.message.includes('fetch') || e.message.includes('connection'))
+      ? 'Cannot reach Ollama. Run: set OLLAMA_ORIGINS=* then ollama serve'
+      : `Error: ${e.message}`;
+    addMsg('bot', msg);
+    showToast(msg);
+  }
+
+  isWaiting = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER FORMATTED BUBBLE
+// ══════════════════════════════════════════════════════════════
+function renderBubble(el, raw) {
+  // Strip lang tags the model might still output
+  let text = raw.replace(/^\[(EN|HI|MR)\]\s*/i,'').trim();
+
+  // Clean any markdown the model ignores our "no markdown" rule for
+  text = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g,'$1');
+  text = text.replace(/^#{1,4}\s+/gm,'');
+  text = text.replace(/^---+$/gm,'');
+  text = text.replace(/^═+$/gm,'');
+  text = text.replace(/^━+$/gm,'');
+
+  let html = '';
+  const lines = text.split('\n');
+
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t) continue;
+
+    // Emergency line
+    if (/🚨|emergency.*112|call.*112|आपातकाल|आणीबाणी/i.test(t)) {
+      html += `<span class="emerg">${t}</span>`;
+
+    // Doctor warning line
+    } else if (/(?:⚠|see\s+a\s+doctor|consult.*doctor|doctor\s+if|go\s+to\s+hospital|डॉक्टर\s*(?:को|से|के\s*पास)|डॉक्टरांकडे|वैद्यांकडे|तुरंत\s*जाएं)/i.test(t)) {
+      html += `<span class="warn">${t}</span>`;
+
+    // Numbered list item
+    } else if (/^\d+[\.\)]\s/.test(t)) {
+      const n = t.match(/^(\d+)/)[1];
+      const content = t.replace(/^\d+[\.\)]\s*/,'');
+      html += `<div class="step"><span class="step-n">${n}</span><span>${content}</span></div>`;
+
+    // Bullet point
+    } else if (/^[-•→]\s/.test(t)) {
+      html += `<div class="bull">${t.replace(/^[-•→]\s*/,'')}</div>`;
+
+    // Section header (e.g. "Home Care:" or "घर पर करें:")
+    } else if (/^[A-Za-z\u0900-\u097F\u0900-\u097F\s]+:$/.test(t) && t.length < 50) {
+      html += `<span class="p"><strong>${t}</strong></span>`;
+
+    // Normal paragraph
+    } else {
+      html += `<span class="p">${t}</span>`;
+    }
+  }
+
+  el.innerHTML = html || `<span class="p">${text}</span>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// DOM HELPERS
+// ══════════════════════════════════════════════════════════════
+function addMsg(role, text) {
+  const ca = document.getElementById('chatArea');
+  const w = document.createElement('div'); w.className = `message ${role}`;
+  const av = document.createElement('div'); av.className = 'avatar'; av.textContent = role==='user'?'👤':'🌿';
+  const b = document.createElement('div'); b.className = 'bubble';
+  const t = document.createElement('div'); t.className = 'bt';
+  if (text) { if (role==='user') t.textContent=text; else renderBubble(t, text); }
+  b.appendChild(t); w.appendChild(av); w.appendChild(b); ca.appendChild(w); scrollDown();
+  return w;
+}
+
+let _tc = 0;
+function addTyping() {
+  const id = 'typ-'+(++_tc);
+  const ca = document.getElementById('chatArea');
+  const w = document.createElement('div'); w.className = 'message bot'; w.id = id;
+  const av = document.createElement('div'); av.className = 'avatar'; av.textContent = '🌿';
+  const b = document.createElement('div'); b.className = 'bubble';
+  b.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+  w.appendChild(av); w.appendChild(b); ca.appendChild(w); scrollDown();
+  return id;
+}
+function removeTyping(id) { const el=document.getElementById(id); if(el) el.remove(); }
+function scrollDown() { const ca=document.getElementById('chatArea'); ca.scrollTop=ca.scrollHeight; }
+
+// ══════════════════════════════════════════════════════════════
+// VOICE
+// ══════════════════════════════════════════════════════════════
+function toggleMic() { if(isRecording) stopRec(); else startRec(); }
+function startRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Voice not supported. Use Chrome or Edge.'); return; }
+  const lm = {en:'en-IN',hi:'hi-IN',mr:'mr-IN'};
+  recognition = new SR();
+  recognition.lang = lm[currentLang]||'hi-IN';
+  recognition.continuous = false; recognition.interimResults = true;
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micBtn').textContent = '⏹';
+    document.getElementById('voicePreview').classList.add('show');
+    document.getElementById('voiceText').textContent = 'Listening...';
+  };
+  recognition.onresult = (e) => {
+    let interim='', final='';
+    for (let i=e.resultIndex;i<e.results.length;i++) {
+      const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal) final+=t; else interim+=t;
+    }
+    document.getElementById('voiceText').textContent = final||interim||'Listening...';
+    if (final) { document.getElementById('userInput').value=final; autoResize(document.getElementById('userInput')); }
+  };
+  recognition.onerror = (e) => { showToast('Voice error: '+e.error); stopRec(); };
+  recognition.onend = () => {
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('micBtn').textContent = '🎤';
+    document.getElementById('voicePreview').classList.remove('show');
+    const v=document.getElementById('userInput').value.trim();
+    if(v) sendMessage();
+  };
+  recognition.start();
+}
+function stopRec() { if(recognition) recognition.stop(); }
+
+// ══════════════════════════════════════════════════════════════
+// PANELS
+// ══════════════════════════════════════════════════════════════
+function openConfig() { document.getElementById('configPanel').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+function closeConfig() { document.getElementById('configPanel').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); checkStatus(); }
+function openDiag() { document.getElementById('diagPanel').classList.add('show'); }
+function closeDiag() { document.getElementById('diagPanel').classList.remove('show'); }
+
+// ══════════════════════════════════════════════════════════════
+// DIAGNOSTICS
+// ══════════════════════════════════════════════════════════════
+let diagUrl = null;
+function sd(id,cls,txt){const el=document.getElementById(id);if(el){el.className='ds '+cls;el.textContent=txt;}}
+function sf(id,show){const el=document.getElementById(id);if(el){el.classList[show?'add':'remove']('show');}}
+
+async function runDiag() {
+  const btn=document.getElementById('diagBtn');
+  btn.disabled=true; btn.textContent='⏳ Running...';
+  diagUrl=null;
+  document.getElementById('diagUrlFound').classList.remove('show');
+  ['ds-ollama','ds-model','ds-url1','ds-url2','ds-url3','ds-cors','ds-speech','ds-proto'].forEach(id=>sd(id,'pending','⏳'));
+  ['df-ollama','df-model','df-cors','df-speech','df-proto'].forEach(id=>sf(id,false));
+
+  const URLS=['http://localhost:11434','http://127.0.0.1:11434','http://0.0.0.0:11434'];
+  const U_IDS=['ds-url1','ds-url2','ds-url3'];
+  let connData=null;
+
+  for(let i=0;i<URLS.length;i++){
+    try{
+      const r=await fetch(`${URLS[i]}/api/tags`,{signal:AbortSignal.timeout(2500),mode:'cors'});
+      if(r.ok){
+        connData={url:URLS[i],data:await r.json()};
+        sd(U_IDS[i],'ok','✓ OK');
+        diagUrl=URLS[i];
+        break;
+      } else sd(U_IDS[i],'fail',`✗ ${r.status}`);
+    } catch(e){
+      const cors=e.message&&(e.message.includes('fetch')||e.message.includes('network'));
+      sd(U_IDS[i],cors?'warn':'fail',cors?'⚠ CORS?':'✗ No response');
+    }
+    await new Promise(r=>setTimeout(r,150));
+  }
+
+  if(diagUrl){
+    sd('ds-ollama','ok','✓ Running'); sf('df-ollama',false);
+    sd('ds-cors','ok','✓ CORS OK'); sf('df-cors',false);
+    document.getElementById('diagUrlText').textContent=diagUrl;
+    document.getElementById('diagUrlFound').classList.add('show');
+  } else {
+    sd('ds-ollama','fail','✗ Not found'); sf('df-ollama',true);
+    sd('ds-cors','warn','⚠ Check CORS'); sf('df-cors',true);
+  }
+
+  const model=document.getElementById('modelName').value;
+  document.getElementById('diag-model-lbl').textContent=`Looking for: ${model}`;
+  document.getElementById('df-model-cmd').textContent=`ollama pull ${model}`;
+  if(connData){
+    const mods=connData.data?.models||[];
+    const f=mods.find(m=>m.name.includes(model.split(':')[0]));
+    if(f){sd('ds-model','ok','✓ '+f.name);sf('df-model',false);}
+    else{sd('ds-model','warn','⚠ Not found (have: '+(mods.map(m=>m.name.split(':')[0]).join(',')||'none')+')');sf('df-model',true);}
+  } else {sd('ds-model','fail','✗ Check Ollama');}
+
+  const sp=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  sd('ds-speech',sp?'ok':'fail',sp?'✓ Available':'✗ Not supported'); sf('df-speech',!sp);
+
+  const isFile=window.location.protocol==='file:';
+  sd('ds-proto',isFile?'warn':'ok',isFile?'⚠ file://':'✓ http://'); sf('df-proto',isFile);
+
+  btn.disabled=false; btn.textContent='▶ Run Again';
+}
+
+function applyUrl() {
+  if(diagUrl){ document.getElementById('ollamaUrl').value=diagUrl; closeDiag(); checkStatus(); }
+}
+
+// ══════════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+</script>
+</body>
+</html>

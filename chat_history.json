@@ -1,0 +1,98 @@
+[
+  {
+    "role": "user",
+    "content": "hi i have a fever"
+  },
+  {
+    "role": "assistant",
+    "content": "[HTTP Error from Ollama: 404 Client Error: Not Found for url: http://localhost:11434/api/chat]"
+  },
+  {
+    "role": "user",
+    "content": "hey, my stomach hurts"
+  },
+  {
+    "role": "assistant",
+    "content": "Sorry to hear that you're not feeling well. A stomachache can be caused by a variety of factors, such as food poisoning, indigestion, or even a viral infection.\n\nThis is general guidance only, not a substitute for professional medical advice. If your symptoms persist or worsen, I recommend consulting a healthcare professional for proper evaluation and treatment.\n\nIn the meantime, you may want to try some over-the-counter remedies like antacids or bismuth subsalicylate (Pepto-Bismol) to help alleviate your discomfort. However, please note that these are only temporary measures and not a substitute for proper medical care.\n\nNEW_MEMORY:\nNone"
+  },
+  {
+    "role": "user",
+    "content": "माझा पाय सुजला आहे"
+  },
+  {
+    "role": "assistant",
+    "content": "कष्ट होतंय! माझा क्षमावान डॉक्टर प्रत्येक व्यक्तीचे लागणात्मक समस्या निरीक्षण करत असतात. तुमच्या पायात सुजला असल्याचे कारण जाणून, तुमचे स्वास्थ्यसेवकाने उचित चिकित्सा देऊन तुम्हाला आरोग्यदायक मार्गदर्शन केले जाईल.\n\nहे साधारण मार्गदर्शन आहे, नสตी संकेत प्रौचिक चिकित्सा नाही. जस्तीकडे लक्षणात सुद्धा बिलकूल वाढल्यास, तुम्हाला आपले स्वास्थ्यसेवक किंवा एक चिकित्सक साक्षात्कार करावे.\n\nNEW_MEMORY:\nNone"
+  },
+  {
+    "role": "user",
+    "content": "mera haath laal ho gaya hai"
+  },
+  {
+    "role": "assistant",
+    "content": "हाँ, हाथ लाल होने की सITUATION में आप काफी परेशान होंगे! आपके हाथ में हुआ यह नुकसान किसी संक्रमण या निर्जीव संस्थान के वजह से हो सकता है।\n\nइस सITUATION में, मैं आपको चिकित्सा घर जाने की सलाह देता हूँ, जहाँ डॉक्टर आप के लिए उचित चिकित्सा निर्धारित करेंगे।\n\nयह साधारण मार्गदर्शन है, नहीं प्रौचिक चिकित्सा नहीं। अगर आपके लक्षणात सुद्धा बिलकूल वाढल्यास, तो आप एक चिकित्सक साक्षात्कार करावे!\n\nNEW_MEMORY:\nNone"
+  },
+  {
+    "role": "user",
+    "content": "i have fever since last 2 days, and i just started puking today"
+  },
+  {
+    "role": "assistant",
+    "content": "Oh no, I'm so sorry to hear that! Having a fever for two days can be concerning, and now you're experiencing vomiting as well. This is not a good combination!\n\nAs a precautionary measure, I strongly advise you to seek immediate medical attention. Fever and vomiting can be symptoms of various illnesses, such as gastroenteritis, flu, or even more serious conditions like food poisoning or viral infections.\n\nPlease do not hesitate to visit your doctor or go to an emergency room (if it's an emergency situation) to get a proper evaluation and treatment. This is general guidance only, not a substitute for professional medical advice.\n\nRemember, it's always better to err on the side of caution when it comes to your health.\n\nNEW_MEMORY:\nType: Condition\nValue: Fever and vomiting"
+  },
+  {
+    "role": "user",
+    "content": "i just have some mild fever, and some throat pain, should i still go to a doctor?"
+  },
+  {
+    "role": "assistant",
+    "content": "Having a mild fever and throat pain can be uncomfortable, but it's often not a cause for immediate concern. However, I would recommend that you do consult with your doctor or healthcare provider.\n\nAs a precautionary measure, it's always better to get checked out, especially if you're experiencing other symptoms like sore throats, fevers, or swollen lymph nodes. Your doctor can assess the severity of your condition and provide guidance on the best course of action.\n\nYou can also try some over-the-counter remedies like pain relievers, throat lozenges, or warm liquids to help alleviate your symptoms while you're waiting for an appointment or to get a proper evaluation.\n\nThis is general guidance only, not a substitute for professional medical advice. Your healthcare provider may want to do some tests or examinations to determine the cause of your symptoms and provide appropriate treatment.\n\nNEW_MEMORY:\nNone"
+  },
+  {
+    "role": "user",
+    "content": "hi"
+  },
+  {
+    "role": "assistant",
+    "content": "Hi! It's nice to chat with you. Is there anything on your mind that you'd like to talk about or ask for advice on? I'm here to listen and help if I can."
+  },
+  {
+    "role": "user",
+    "content": "hi again"
+  },
+  {
+    "role": "assistant",
+    "content": "Hi again! How are you feeling today? Have any new symptoms or concerns come up since our last conversation? I'm all ears and ready to help in any way I can."
+  },
+  {
+    "role": "user",
+    "content": "i have a peanut allergy"
+  },
+  {
+    "role": "assistant",
+    "content": "I've got that noted down!\n\nAs your healthcare assistant, it's essential for me to remember that you have a peanut allergy. This will help us avoid any potential risks or complications when discussing your health or receiving medical advice.\n\nPlease don't hesitate to share any new symptoms, concerns, or changes in your condition. Your safety and well-being are my top priority!\n\nNEW_MEMORY:\nType: Allergy\nValue: Peanut"
+  },
+  {
+    "role": "user",
+    "content": "should i eat peanuts"
+  },
+  {
+    "role": "assistant",
+    "content": "No! As you have a peanut allergy, it's absolutely essential that you avoid consuming peanuts altogether. Eating peanuts can trigger an allergic reaction, which can be severe and even life-threatening.\n\nAs your healthcare assistant, I strongly advise against eating peanuts or any foods that contain peanuts, including peanut butter, peanut oil, or peanut flour. Always read food labels carefully to ensure that the product is safe for you to consume.\n\nRemember, it's always better to err on the side of caution when it comes to your health and safety.\n\nNEW_MEMORY:\nNone"
+  },
+  {
+    "role": "user",
+    "content": "मेरे सिर में दर्द हो रहा है और मेरे दांत में भी दर्द है।"
+  },
+  {
+    "role": "assistant",
+    "content": "हाँ, सर दर्द और दंत दर्द काcombination काफी परेशान हो सकता है! आपके सिर और दांत में हुआ दर्द किसी संक्रमण या निर्जीव संस्थान के वजह से हो सकता है।\n\nमैं आपको चिकित्सक के पास जाने की सलाह देता हूँ, जहाँ डॉक्टर आपके लिए उचित चिकित्सा निर्धारित करेंगे।\n\nयह साधारण मार्गदर्शन है, नहीं प्रौचिक चिकित्सा नहीं। अगर आपके लक्षणात सुद्धा बिलकूल वाढल्यास, तो आप एक चिकित्सक साक्षात्कार करावे!\n\nNEW_MEMORY:\nNone"
+  },
+  {
+    "role": "user",
+    "content": "hello my head hurts"
+  },
+  {
+    "role": "assistant",
+    "content": "I'm sorry to hear that your head is hurting! It can be really uncomfortable and affect your daily activities. \n\nAs a healthcare assistant, I would recommend that you consult with your doctor or a medical professional to determine the cause of your headache. They may perform some tests or examinations to rule out any underlying conditions.\n\nIn the meantime, you could try some over-the-counter pain relievers like acetaminophen or ibuprofen to help alleviate your symptoms. However, please always follow the recommended dosage and consult with a doctor if your headaches persist or worsen.\n\nThis is general guidance only, not a substitute for professional medical advice. If your headache is severe, sudden, or accompanied by other concerning symptoms like confusion, double vision, or difficulty speaking, please seek emergency care immediately!\n\nNEW_MEMORY:\nNone"
+  }
+]
