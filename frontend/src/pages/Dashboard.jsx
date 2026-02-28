@@ -57,6 +57,29 @@ const Dashboard = () => {
             View credits
           </Link>
         </motion.div>
+
+        <motion.div
+          className="hub-card hub-card--qrcode"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: 0.16 }}
+          whileHover={{ y: -4, transition: { duration: 0.2 } }}
+        >
+          <div className="hub-card-glow hub-card-glow--blue" />
+          <div className="hub-card-icon hub-card-icon--qrcode">📱</div>
+          <h2 className="hub-card-title">HealthBridge QR</h2>
+          <p className="hub-card-desc">
+            Securely transfer patient records between devices using encrypted QR
+            codes. No internet connection required.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary hub-card-btn"
+            onClick={() => window.open("/QRcode.html", "_blank")}
+          >
+            Open QR Transfer
+          </button>
+        </motion.div>
       </section>
     </div>
   );

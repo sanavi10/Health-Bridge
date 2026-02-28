@@ -2,9 +2,12 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
+const AI_CHATBOT_URL = "https://172.20.10.6:5000/";
+
 const navLinks = (isLoggedIn) => [
   { to: "/", label: "Overview" },
   { to: "/facility-finder", label: "Live Map" },
+  { external: true, href: AI_CHATBOT_URL, label: "AI Chatbot" },
   ...(isLoggedIn
     ? [
         { to: "/dashboard", label: "Dashboard" },
@@ -63,21 +66,34 @@ const Navbar = () => {
 
         <nav className="navbar-links" aria-label="Primary">
           {navLinks(isLoggedIn).map((link) => {
-            const isActive = location.pathname === link.to;
+            const isExternal = link.external && link.href;
+            const isActive = !isExternal && location.pathname === link.to;
+            const key = isExternal ? link.href : link.to;
             return (
               <motion.div
-                key={link.to}
+                key={key}
                 whileHover={{ y: -1 }}
                 transition={{ duration: 0.15 }}
               >
-                <Link
-                  to={link.to}
-                  className={
-                    "navbar-link" + (isActive ? " navbar-link--active" : "")
-                  }
-                >
-                  {link.label}
-                </Link>
+                {isExternal ? (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="navbar-link"
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link
+                    to={link.to}
+                    className={
+                      "navbar-link" + (isActive ? " navbar-link--active" : "")
+                    }
+                  >
+                    {link.label}
+                  </Link>
+                )}
               </motion.div>
             );
           })}
