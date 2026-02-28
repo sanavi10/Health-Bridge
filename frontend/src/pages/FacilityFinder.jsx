@@ -12,6 +12,37 @@ const ICONS = {
   low: "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
 };
 
+// Hardcoded facility pins (red / yellow / green) with availability info
+const HARDCODED_FACILITIES = [
+  {
+    id: "hard-1",
+    name: "City General Hospital",
+    position: { lat: 19.9975, lng: 73.7898 },
+    level: "high",
+    doctors: 48,
+    beds: 120,
+    specialisation: "General, Cardiology, Emergency, ICU, Pediatrics",
+  },
+  {
+    id: "hard-2",
+    name: "Nashik Care Clinic",
+    position: { lat: 19.992, lng: 73.785 },
+    level: "medium",
+    doctors: 12,
+    beds: 35,
+    specialisation: "General, Orthopedics, Diagnostics",
+  },
+  {
+    id: "hard-3",
+    name: "Community Health Centre",
+    position: { lat: 19.988, lng: 73.798 },
+    level: "low",
+    doctors: 4,
+    beds: 14,
+    specialisation: "General, Outpatient",
+  },
+];
+
 function haversineMeters(a, b) {
   const R = 6371000;
   const toRad = (d) => (d * Math.PI) / 180;
@@ -62,6 +93,7 @@ const FacilityFinder = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const center = searchOrigin || myLocation || DEFAULT_CENTER;
+  const mapZoom = searchOrigin || myLocation ? 13 : 5;
 
   const placesWithMeta = useMemo(() => {
     const origin = searchOrigin || myLocation;
@@ -195,12 +227,17 @@ const FacilityFinder = () => {
         setPlaces([]);
         if (mapRef.current) {
           mapRef.current.panTo(origin);
-          mapRef.current.setZoom(13);
+          mapRef.current.setZoom(14);
         }
         searchNearby(origin);
       }
     });
   };
+
+  const openHardcodedInfo = (facility) =>
+    setSelected({ facility, position: facility.position });
+  const openPlaceInfo = (place, position, availability) =>
+    setSelected({ place, position, availability });
 
   const subtitle = geoError
     ? geoError
@@ -257,7 +294,7 @@ const FacilityFinder = () => {
             <GoogleMap
               mapContainerStyle={{ height: "520px", width: "100%" }}
               center={center}
-              zoom={myLocation ? 13 : 5}
+              zoom={mapZoom}
               onLoad={(map) => {
                 mapRef.current = map;
               }}
@@ -276,18 +313,30 @@ const FacilityFinder = () => {
                 />
               )}
 
+              {searchOrigin && (
+                <Marker
+                  position={searchOrigin}
+                  title={`Searched: ${areaLabel || "Location"}`}
+                />
+              )}
+
+              {HARDCODED_FACILITIES.map((facility) => (
+                <Marker
+                  key={facility.id}
+                  position={facility.position}
+                  icon={ICONS[facility.level]}
+                  title={`${facility.name} — ${facility.doctors} doctors, ${facility.beds} beds`}
+                  onClick={() => openHardcodedInfo(facility)}
+                />
+              ))}
+
               {placesWithMeta.map(({ place, position, availability }) => (
                 <Marker
                   key={place.place_id}
                   position={position}
                   icon={ICONS[availability.level]}
-                  onClick={() =>
-                    setSelected({
-                      place,
-                      position,
-                      availability,
-                    })
-                  }
+                  title={place.name}
+                  onClick={() => openPlaceInfo(place, position, availability)}
                 />
               ))}
 
@@ -296,20 +345,51 @@ const FacilityFinder = () => {
                   position={selected.position}
                   onCloseClick={() => setSelected(null)}
                 >
-                  <div className="gm-infowindow">
-                    <div className="gm-title">{selected.place.name}</div>
-                    <div className="gm-sub">
-                      {selected.place.vicinity || selected.place.formatted_address || "—"}
+                  {selected.facility ? (
+                    <div className="gm-infowindow gm-infowindow--facility">
+                      <div className="gm-title">{selected.facility.name}</div>
+                      <div className="gm-availability">
+                        <div className="gm-availability-row">
+                          <span className="gm-availability-label">Doctors</span>
+                          <span className="gm-availability-value">{selected.facility.doctors}</span>
+                        </div>
+                        <div className="gm-availability-row">
+                          <span className="gm-availability-label">Beds</span>
+                          <span className="gm-availability-value">{selected.facility.beds}</span>
+                        </div>
+                        <div className="gm-availability-row gm-availability-row--full">
+                          <span className="gm-availability-label">Specialisation</span>
+                          <span className="gm-availability-value gm-availability-spec">
+                            {selected.facility.specialisation}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="gm-meta">
+                        <span className={`gm-pill gm-pill--${selected.facility.level}`}>
+                          {selected.facility.level === "high"
+                            ? "Best availability"
+                            : selected.facility.level === "medium"
+                              ? "Moderate availability"
+                              : "Limited availability"}
+                        </span>
+                      </div>
                     </div>
-                    <div className="gm-meta">
-                      <span className={`gm-pill gm-pill--${selected.availability.level}`}>
-                        {selected.availability.label}
-                      </span>
-                      {selected.place.rating && (
-                        <span className="gm-pill">⭐ {selected.place.rating}</span>
-                      )}
+                  ) : (
+                    <div className="gm-infowindow">
+                      <div className="gm-title">{selected.place.name}</div>
+                      <div className="gm-sub">
+                        {selected.place.vicinity || selected.place.formatted_address || "—"}
+                      </div>
+                      <div className="gm-meta">
+                        <span className={`gm-pill gm-pill--${selected.availability.level}`}>
+                          {selected.availability.label}
+                        </span>
+                        {selected.place.rating && (
+                          <span className="gm-pill">⭐ {selected.place.rating}</span>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </InfoWindow>
               )}
             </GoogleMap>
@@ -371,6 +451,32 @@ const FacilityFinder = () => {
           </div>
 
           <div className="facility-list">
+            {HARDCODED_FACILITIES.map((facility) => (
+              <motion.button
+                type="button"
+                key={facility.id}
+                className="facility-card"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => openHardcodedInfo(facility)}
+              >
+                <div className="facility-name">{facility.name}</div>
+                <div className="facility-address facility-address--spec">
+                  {facility.doctors} doctors · {facility.beds} beds
+                </div>
+                <div className="facility-meta">
+                  <span className={`pill pill--${facility.level}`}>
+                    <span className={`pill-dot pill-dot--${facility.level}`} />
+                    {facility.level === "high"
+                      ? "Best"
+                      : facility.level === "medium"
+                        ? "Moderate"
+                        : "Limited"}
+                  </span>
+                  <span className="pill facility-spec-pill">{facility.specialisation}</span>
+                </div>
+              </motion.button>
+            ))}
             {placesWithMeta.map(({ place, availability, distance, position }) => (
               <motion.button
                 type="button"
@@ -378,13 +484,7 @@ const FacilityFinder = () => {
                 className="facility-card"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={() =>
-                  setSelected({
-                    place,
-                    position,
-                    availability,
-                  })
-                }
+                onClick={() => openPlaceInfo(place, position, availability)}
               >
                 <div className="facility-name">{place.name}</div>
                 <div className="facility-address">

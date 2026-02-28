@@ -823,6 +823,60 @@ button {
   border-color: rgba(251, 113, 133, 0.28);
 }
 
+.gm-infowindow--facility .gm-availability {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid rgba(2, 6, 23, 0.08);
+  border-bottom: 1px solid rgba(2, 6, 23, 0.08);
+}
+
+.gm-availability-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+}
+
+.gm-availability-row:last-child {
+  margin-bottom: 0;
+}
+
+.gm-availability-row--full {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.35rem;
+}
+
+.gm-availability-label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.gm-availability-value {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.gm-availability-spec {
+  font-weight: 500;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.facility-address--spec {
+  font-size: 0.8rem;
+}
+
+.facility-spec-pill {
+  font-size: 0.7rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .container {
   padding: 2rem 1.5rem;
 }

@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏥 HealthBridge - Secure Patient Data Transfer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050c14;
+      --surface: rgba(10, 25, 41, 0.85);
+      --surface2: rgba(12, 30, 50, 0.9);
+      --border: rgba(0, 200, 180, 0.15);
+      --border-glow: rgba(0, 200, 180, 0.45);
+      --teal: #00c8b4;
+      --teal-dim: rgba(0, 200, 180, 0.12);
+      --teal-mid: rgba(0, 200, 180, 0.3);
+      --cyan: #22d3ee;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #f43f5e;
+      --text: #e2f4f3;
+      --text-dim: #7da8a3;
+      --text-muted: #3d6e6a;
+      --blue: #38bdf8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: 32px 20px 60px;
+      overflow-x: hidden;
+      color: var(--text);
+      position: relative;
+    }
+
+    /* ── Animated mesh background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,200,180,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(34,211,238,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(56,189,248,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,200,180,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,180,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+      animation: gridPan 20s linear infinite;
+    }
+
+    @keyframes gridPan {
+      from { background-position: 0 0; }
+      to { background-position: 48px 48px; }
+    }
+
+    /* ── Floating orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 320px; height: 320px; background: rgba(0,200,180,0.08); top: -80px; left: -80px; animation-delay: 0s; }
+    .orb2 { width: 240px; height: 240px; background: rgba(34,211,238,0.06); bottom: 10%; right: -60px; animation-delay: 3s; }
+    .orb3 { width: 180px; height: 180px; background: rgba(56,189,248,0.05); top: 50%; left: 30%; animation-delay: 6s; }
+
+    @keyframes orbFloat {
+      from { transform: translateY(0px) scale(1); }
+      to { transform: translateY(-30px) scale(1.1); }
+    }
+
+    /* ── Container ── */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.8s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .header-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      color: var(--teal);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+
+    .header-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--cyan) 50%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .header-title::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      animation: shimmerLine 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmerLine {
+      0%, 100% { opacity: 0.4; width: 40%; }
+      50% { opacity: 1; width: 80%; }
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+      margin-top: 10px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      background: rgba(0,200,180,0.05);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      backdrop-filter: blur(12px);
+      animation: fadeDown 0.9s cubic-bezier(0.22,1,0.36,1) 0.1s both;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 0;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      letter-spacing: 0.04em;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0,200,180,0.2), rgba(34,211,238,0.1));
+      color: var(--teal);
+      box-shadow: 0 0 20px rgba(0,200,180,0.15), inset 0 1px 0 rgba(0,200,180,0.2);
+      border: 1px solid rgba(0,200,180,0.25);
+    }
+
+    .tab-btn:not(.active):hover {
+      color: var(--text-dim);
+      background: rgba(0,200,180,0.04);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: tabReveal 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+    @keyframes tabReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      animation: cardIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .card:nth-child(3) { animation-delay: 0.19s; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--teal-mid), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 40px rgba(0,200,180,0.07), 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* Corner decorators */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 6px; height: 6px;
+      border-top: 1px solid var(--teal-mid);
+      border-right: 1px solid var(--teal-mid);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Card header ── */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .patient-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      background: rgba(56,189,248,0.12);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(56,189,248,0.25);
+      letter-spacing: 0.08em;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .badge.green {
+      background: rgba(16,185,129,0.12);
+      color: var(--green);
+      border-color: rgba(16,185,129,0.25);
+      animation: pulseBadge 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.3); }
+      50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+    }
+
+    .card-subheader {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Field rows ── */
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(0,200,180,0.06);
+      transition: background 0.2s;
+      border-radius: 4px;
+      padding-left: 6px;
+    }
+
+    .field-row:last-child { border-bottom: none; }
+
+    .field-row:hover {
+      background: rgba(0,200,180,0.04);
+      padding-left: 10px;
+    }
+
+    .field-label {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .field-value {
+      color: var(--text);
+      font-weight: 500;
+      text-align: right;
+      max-width: 58%;
+      word-break: break-word;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+    }
+
+    /* ── Form elements ── */
+    label {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      display: block;
+      margin-bottom: 8px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 12px;
+      background: rgba(0,200,180,0.04);
+      color: var(--text);
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,200,180,0.1), 0 0 20px rgba(0,200,180,0.08);
+      background: rgba(0,200,180,0.07);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    /* ── Buttons ── */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.04em;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    button:hover::after { opacity: 1; }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Ripple */
+    button .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      transform: scale(0);
+      animation: ripple 0.5s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(14,165,233,0.3);
+    }
+    .btn-blue:hover { box-shadow: 0 6px 28px rgba(14,165,233,0.5); }
+
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+    }
+    .btn-green:hover { box-shadow: 0 6px 28px rgba(16,185,129,0.5); }
+
+    .btn-orange {
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(249,115,22,0.3);
+    }
+    .btn-orange:hover { box-shadow: 0 6px 28px rgba(249,115,22,0.5); }
+
+    .btn-gray {
+      background: rgba(255,255,255,0.07);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .btn-gray:hover { background: rgba(255,255,255,0.1); border-color: var(--border-glow); }
+
+    /* ── Alerts ── */
+    .alert {
+      margin-top: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      animation: alertSlide 0.3s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes alertSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .alert.success {
+      background: rgba(16,185,129,0.1);
+      color: var(--green);
+      border: 1px solid rgba(16,185,129,0.25);
+    }
+
+    .alert.error {
+      background: rgba(244,63,94,0.1);
+      color: var(--red);
+      border: 1px solid rgba(244,63,94,0.25);
+    }
+
+    /* ── Info box ── */
+    .info-box {
+      font-size: 12px;
+      color: var(--blue);
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: rgba(56,189,248,0.07);
+      border-radius: 10px;
+      border: 1px solid rgba(56,189,248,0.2);
+      line-height: 1.7;
+      position: relative;
+    }
+
+    /* ── QR area ── */
+    .qr-container {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 0 60px rgba(0,200,180,0.25), 0 0 120px rgba(0,200,180,0.1), 0 20px 40px rgba(0,0,0,0.5);
+      text-align: center;
+      position: relative;
+      animation: qrGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes qrGlow {
+      from { box-shadow: 0 0 40px rgba(0,200,180,0.2), 0 20px 40px rgba(0,0,0,0.5); }
+      to { box-shadow: 0 0 80px rgba(0,200,180,0.4), 0 0 160px rgba(0,200,180,0.1), 0 20px 40px rgba(0,0,0,0.5); }
+    }
+
+    /* Corner brackets on QR box */
+    .qr-box::before, .qr-box::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--teal);
+      border-style: solid;
+    }
+    .qr-box::before { top: -8px; left: -8px; border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+    .qr-box::after { bottom: -8px; right: -8px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+    .qr-corner-tr, .qr-corner-bl {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--teal);
+      border-style: solid;
+    }
+    .qr-corner-tr { top: -8px; right: -8px; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+    .qr-corner-bl { bottom: -8px; left: -8px; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+
+    /* Scan line */
+    .qr-scan-line {
+      position: absolute;
+      left: 16px; right: 16px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      border-radius: 1px;
+      animation: scanLine 2.5s ease-in-out infinite;
+      top: 16px;
+      box-shadow: 0 0 8px var(--teal);
+    }
+
+    @keyframes scanLine {
+      0% { top: 16px; opacity: 1; }
+      80% { opacity: 1; }
+      100% { top: calc(100% - 16px); opacity: 0; }
+    }
+
+    .qr-instruction {
+      text-align: center;
+      font-size: 9px;
+      color: var(--teal);
+      margin-top: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── Payload box ── */
+    .payload-box {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      word-break: break-all;
+      max-height: 120px;
+      overflow-y: auto;
+      color: var(--teal);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .payload-box::-webkit-scrollbar { width: 4px; }
+    .payload-box::-webkit-scrollbar-track { background: transparent; }
+    .payload-box::-webkit-scrollbar-thumb { background: var(--teal-mid); border-radius: 2px; }
+
+    /* ── Status text ── */
+    .status-text {
+      margin-bottom: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--green);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-text::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      box-shadow: 0 0 12px var(--green);
+      animation: pulseGreen 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.6; }
+    }
+
+    /* ── Footer info ── */
+    .footer-info {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 2;
+      font-family: 'DM Mono', monospace;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .footer-divider {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .flex-side {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    #qrcode { margin: 0 auto; display: block; }
+
+    .hidden { display: none !important; }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stagger field rows */
+    .field-row { animation: fieldIn 0.4s ease both; }
+    .field-row:nth-child(1) { animation-delay: 0.05s; }
+    .field-row:nth-child(2) { animation-delay: 0.08s; }
+    .field-row:nth-child(3) { animation-delay: 0.11s; }
+    .field-row:nth-child(4) { animation-delay: 0.14s; }
+    .field-row:nth-child(5) { animation-delay: 0.17s; }
+    .field-row:nth-child(6) { animation-delay: 0.20s; }
+    .field-row:nth-child(7) { animation-delay: 0.23s; }
+    .field-row:nth-child(8) { animation-delay: 0.26s; }
+    .field-row:nth-child(9) { animation-delay: 0.29s; }
+    .field-row:nth-child(10) { animation-delay: 0.32s; }
+    .field-row:nth-child(11) { animation-delay: 0.35s; }
+    .field-row:nth-child(12) { animation-delay: 0.38s; }
+    .field-row:nth-child(13) { animation-delay: 0.41s; }
+    .field-row:nth-child(14) { animation-delay: 0.44s; }
+    .field-row:nth-child(15) { animation-delay: 0.47s; }
+
+    @keyframes fieldIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── Particles canvas ── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating orbs -->
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- Particles -->
+  <canvas id="particles"></canvas>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-eyebrow">Encrypted · Offline · Secure</div>
+      <div class="header-title">🏥 HealthBridge</div>
+      <div class="header-subtitle">Encrypted Patient Data Transfer — QR Code Ready</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('send')">📤 Send Record</button>
+      <button class="tab-btn" onclick="switchTab('receive')">📥 Receive Record</button>
+    </div>
+
+    <!-- SEND TAB -->
+    <div id="send" class="tab-content active">
+      <!-- Patient Details Card -->
+      <div class="card">
+        <div class="card-header">
+          <span class="patient-name">👤 Meera Rajan</span>
+          <span class="badge">ID: HB-20489</span>
+        </div>
+        <div class="card-subheader">
+          📍 Bangalore, Karnataka · 🩺 B+
+        </div>
+        <div id="patientFields"></div>
+      </div>
+
+      <!-- Shared Key Card -->
+      <div class="card">
+        <label>🔑 Shared Key — receiving device must use the same key</label>
+        <input type="password" id="sharedKey" value="clinic123" />
+        <button class="btn-blue" onclick="generateQR()">Generate QR + Encrypted Packet</button>
+      </div>
+
+      <!-- QR Code Card -->
+      <div class="card hidden" id="qrCard">
+        <div class="status-text">QR Code Ready to Scan</div>
+        <div class="info-box">
+          📱 <strong>Scan with phone camera</strong> — Hold phone camera near the QR code below. The receiver pastes the encrypted data in the Receive tab and enters the shared key.
+        </div>
+        <div class="qr-container">
+          <div class="qr-box">
+            <div class="qr-scan-line"></div>
+            <div class="qr-corner-tr"></div>
+            <div class="qr-corner-bl"></div>
+            <div id="qrcode"></div>
+            <div class="qr-instruction">Scan with phone camera</div>
+          </div>
+          <div class="flex-side">
+            <label>Copy payload for manual transfer</label>
+            <div class="payload-box" id="payloadDisplay"></div>
+            <div class="button-group">
+              <button class="btn-green" onclick="copyPayload()" id="copyBtn">📋 Copy Payload</button>
+              <button class="btn-orange" onclick="downloadQR()">⬇️ Download QR</button>
+            </div>
+            <div id="alertMsg"></div>
+            <div class="footer-info">
+              🔒 AES-256-GCM encrypted<br/>
+              📡 Zero internet required<br/>
+              🏥 Secure device-to-device transfer
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEIVE TAB -->
+    <div id="receive" class="tab-content">
+      <!-- Decrypt Card -->
+      <div class="card">
+        <label>🔑 Shared Key</label>
+        <input type="password" id="receiveKey" value="clinic123" />
+        <label style="margin-top: 14px;">Paste encrypted payload</label>
+        <textarea id="pastedData" placeholder="Paste copied payload here"></textarea>
+        <div class="button-group">
+          <button class="btn-blue" onclick="decryptRecord()">Decrypt &amp; View Record</button>
+          <button class="btn-gray" onclick="pasteFromClipboard()">Paste from Clipboard</button>
+        </div>
+        <div id="alertMsg2"></div>
+      </div>
+
+      <!-- Decrypted Result Card -->
+      <div class="card hidden" id="resultCard">
+        <div class="card-header">
+          <span class="patient-name" id="resultName">✅ Patient Name</span>
+          <span class="badge green">DECRYPTED</span>
+        </div>
+        <div class="card-subheader" id="resultSubheader"></div>
+        <div id="resultFields"></div>
+        <div class="footer-divider">
+          🏥 Offline transfer · AES-256-GCM decrypted in-browser · No internet required
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────
+    // PARTICLES
+    // ─────────────────────────────────────────────────────────────────────
+    (function() {
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        particles = Array.from({ length: 60 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.5 + 0.3,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          alpha: Math.random() * 0.5 + 0.1,
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0,200,180,${p.alpha})`;
+          ctx.fill();
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        });
+
+        // Draw connecting lines
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(0,200,180,${0.08 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      init();
+      draw();
+    })();
+
+    // ─────────────────────────────────────────────────────────────────────
+    // BUTTON RIPPLE
+    // ─────────────────────────────────────────────────────────────────────
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
+
+    // ─────────────────────────────────────────────────────────────────────
+    // PATIENT DATA
+    // ─────────────────────────────────────────────────────────────────────
+    const PATIENT = {
+      id: "HB-20489",
+      nm: "Meera Rajan",
+      dob: "1987-09-14",
+      gen: "F",
+      ph: "+91-9876543210",
+      bt: "B+",
+      dx: "T2 Diabetes, Mild Asthma",
+      rx: "Metformin 500mg 2x · Salbutamol PRN · Lisinopril 10mg",
+      al: "Penicillin (Anaphylaxis), Sulfonamides",
+      bp: "118/76",
+      hr: "72",
+      bs: "142",
+      ec: "Rajesh Rajan +91-9876543211",
+      dr: "Dr. Anita Sharma",
+      nt: "Stable. Follow up 4 wks. Increase walking."
+    };
+
+    const FIELDS = [
+      ["Patient ID", "id"],
+      ["Full Name", "nm"],
+      ["Date of Birth", "dob"],
+      ["Gender", "gen"],
+      ["Phone", "ph"],
+      ["Blood Type", "bt"],
+      ["Diagnosis", "dx"],
+      ["Medications", "rx"],
+      ["Allergies", "al"],
+      ["Blood Pressure", "bp"],
+      ["Heart Rate (bpm)", "hr"],
+      ["Blood Sugar (mg/dL)", "bs"],
+      ["Emergency Contact", "ec"],
+      ["Doctor", "dr"],
+      ["Doctor's Note", "nt"]
+    ];
+
+    // ─────────────────────────────────────────────────────────────────────
+    // ENCRYPTION / DECRYPTION
+    // ─────────────────────────────────────────────────────────────────────
+    async function deriveKey(pass) {
+      const e = new TextEncoder();
+      const raw = await crypto.subtle.importKey("raw", e.encode(pass), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: e.encode("hb-salt"), iterations: 100000, hash: "SHA-256" },
+        raw, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encrypt(data, pass) {
+      const key = await deriveKey(pass);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+      const buf = new Uint8Array(12 + ct.byteLength);
+      buf.set(iv);
+      buf.set(new Uint8Array(ct), 12);
+      return btoa(String.fromCharCode(...buf));
+    }
+
+    async function decrypt(b64, pass) {
+      const key = await deriveKey(pass);
+      const buf = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // UI FUNCTIONS
+    // ─────────────────────────────────────────────────────────────────────
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    function renderFields(data, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      FIELDS.forEach(([label, key], idx) => {
+        const row = document.createElement('div');
+        row.className = 'field-row';
+        const value = data[key];
+        row.innerHTML = `
+          <span class="field-label">${label}</span>
+          <span class="field-value">${value}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function showAlert(msg, isSuccess, containerId = 'alertMsg') {
+      const alertEl = document.getElementById(containerId);
+      alertEl.innerHTML = `<div class="alert ${isSuccess ? 'success' : 'error'}">${msg}</div>`;
+      if (isSuccess) setTimeout(() => alertEl.innerHTML = '', 3000);
+    }
+
+    // Render patient fields on load
+    renderFields(PATIENT, 'patientFields');
+
+    // ─────────────────────────────────────────────────────────────────────
+    // GENERATE QR
+    // ─────────────────────────────────────────────────────────────────────
+    let qrInstance = null;
+    async function generateQR() {
+      const sharedKey = document.getElementById('sharedKey').value;
+      if (!sharedKey) {
+        showAlert('❌ Enter a shared key', false);
+        return;
+      }
+
+      try {
+        const enc = await encrypt(PATIENT, sharedKey);
+        const packet = JSON.stringify({ hb: "1.0", data: enc });
+
+        // Display QR
+        document.getElementById('qrcode').innerHTML = '';
+        qrInstance = new QRCode(document.getElementById('qrcode'), {
+          text: enc,
+          width: 280,
+          height: 280,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Display payload
+        document.getElementById('payloadDisplay').textContent = packet;
+        document.getElementById('qrCard').classList.remove('hidden');
+        showAlert('✅ QR Generated Successfully!', true);
+      } catch (e) {
+        showAlert('❌ Encryption failed: ' + e.message, false);
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // COPY & DOWNLOAD
+    // ─────────────────────────────────────────────────────────────────────
+    function copyPayload() {
+      const payload = document.getElementById('payloadDisplay').textContent;
+      navigator.clipboard.writeText(payload).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = '📋 Copy Payload', 2500);
+      }).catch(() => {
+        showAlert('❌ Copy failed. Select and Ctrl+C manually.', false);
+      });
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = 'Meera-Rajan-QR.png';
+      link.click();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // DECRYPT
+    // ─────────────────────────────────────────────────────────────────────
+    async function decryptRecord() {
+      const sharedKey = document.getElementById('receiveKey').value;
+      const pasted = document.getElementById('pastedData').value.trim();
+
+      if (!pasted) {
+        showAlert('❌ Paste the encrypted payload first', false, 'alertMsg2');
+        return;
+      }
+
+      try {
+        let enc = pasted;
+        if (enc.startsWith('{')) enc = JSON.parse(enc).data;
+
+        const data = await decrypt(enc, sharedKey);
+        
+        // Render decrypted data
+        renderFields(data, 'resultFields');
+        document.getElementById('resultName').textContent = `✅ ${data.name}`;
+        document.getElementById('resultSubheader').textContent = `📍 ${data.city}, ${data.state} · 🩺 ${data.bloodType}`;
+        document.getElementById('resultCard').classList.remove('hidden');
+        showAlert('✅ Record decrypted successfully!', true, 'alertMsg2');
+      } catch (e) {
+        document.getElementById('resultCard').classList.add('hidden');
+        showAlert('❌ Wrong key or bad data.', false, 'alertMsg2');
+      }
+    }
+
+    function pasteFromClipboard() {
+      navigator.clipboard.readText().then(text => {
+        document.getElementById('pastedData').value = text;
+      }).catch(() => {
+        showAlert('❌ Paste manually with Ctrl+V.', false, 'alertMsg2');
+      });
+    }
+  </script>
+</body>
+</html>

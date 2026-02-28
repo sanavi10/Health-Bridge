@@ -9,6 +9,15 @@ import FamilyHealthPassport from "./pages/FamilyHealthPassport";
 import CreditSystem from "./pages/CreditSystem";
 import FacilityFinder from "./pages/FacilityFinder";
 
+const ChatPage = () => {
+  return (
+    <div style={{ padding: "40px" }}>
+      <h1>AI Chatbot</h1>
+      <p>This is your AI assistant.</p>
+    </div>
+  );
+};
+
 function App() {
   return (
     <Layout>
@@ -16,6 +25,7 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/chat" element={<ChatPage />} />
         <Route
           path="/dashboard"
           element={
