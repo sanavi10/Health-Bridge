@@ -1,70 +1,65 @@
-function Dashboard() {
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+
+const Dashboard = () => {
+  const email = localStorage.getItem("email") || "";
   const role = localStorage.getItem("role") || "user";
 
   return (
-    <div>
+    <div className="dashboard-hub">
       <section className="page-header">
-        <span className="page-kicker">Command center</span>
-        <h1 className="page-title">Care routing dashboard</h1>
+        <span className="page-kicker">Your health hub</span>
+        <h1 className="page-title">
+          Welcome back,{" "}
+          <span className="hero-highlight">{email.split("@")[0] || role}</span>
+        </h1>
         <p className="page-subtitle">
-          This is your hub for monitoring patients, tracking facility load, and
-          switching between map and role-based tools.
+          Choose a section below to manage your family health records or track
+          your health credits and rewards.
         </p>
       </section>
 
-      <section className="hero-grid">
-        <div className="hero-card">
-          <h2 className="hero-title">
-            Welcome,{" "}
-            <span className="hero-highlight">
-              {role ? role.toUpperCase() : "USER"}
-            </span>
-          </h2>
-          <p className="hero-body">
-            As a {role || "user"}, you&apos;ll see tools tailored to your role
-            across Health-Bridge — from triage queues to facility insights and
-            visit logs.
+      <section className="hub-cards">
+        <motion.div
+          className="hub-card hub-card--passport"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          whileHover={{ y: -4, transition: { duration: 0.2 } }}
+        >
+          <div className="hub-card-glow" />
+          <div className="hub-card-icon hub-card-icon--passport">📋</div>
+          <h2 className="hub-card-title">Family Health Passport</h2>
+          <p className="hub-card-desc">
+            Add and view health details for yourself and family members. Keep
+            records, allergies, conditions, and checkup dates in one place.
           </p>
+          <Link to="/family-passport" className="btn btn-primary hub-card-btn">
+            Open passport
+          </Link>
+        </motion.div>
 
-          <div className="hero-meta-row">
-            <div className="hero-metric">
-              <span className="hero-metric-label">live panels</span>
-              <span className="hero-metric-value">Coming soon</span>
-            </div>
-            <div className="hero-metric">
-              <span className="hero-metric-label">map view</span>
-              <span className="hero-metric-value">Use Live Map tab</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-right-panel">
-          <h3 className="hero-right-title">What you can do next</h3>
-          <p className="hero-right-caption">
-            We’ll plug more backend-powered widgets here, but for now you can
-            explore the live map and auth flows.
+        <motion.div
+          className="hub-card hub-card--credits"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut", delay: 0.08 }}
+          whileHover={{ y: -4, transition: { duration: 0.2 } }}
+        >
+          <div className="hub-card-glow hub-card-glow--green" />
+          <div className="hub-card-icon hub-card-icon--credits">🪙</div>
+          <h2 className="hub-card-title">Credit System</h2>
+          <p className="hub-card-desc">
+            Earn credits for healthy habits, regular checkups, and preventive
+            care. Redeem them later for rewards and benefits.
           </p>
-
-          <ul className="hero-timeline">
-            <li className="hero-timeline-item">
-              <div className="hero-timeline-icon">MAP</div>
-              <p className="hero-timeline-copy">
-                Open the Live Map from the navbar to see facilities rendered on
-                top of OpenStreetMap tiles.
-              </p>
-            </li>
-            <li className="hero-timeline-item">
-              <div className="hero-timeline-icon">AUTH</div>
-              <p className="hero-timeline-copy">
-                Try logging out by clearing storage, then sign up or log in
-                again to test the flows.
-              </p>
-            </li>
-          </ul>
-        </div>
+          <Link to="/credit-system" className="btn btn-primary hub-card-btn">
+            View credits
+          </Link>
+        </motion.div>
       </section>
     </div>
   );
-}
+};
 
 export default Dashboard;

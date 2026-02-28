@@ -2,10 +2,16 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
-const navLinks = [
+const navLinks = (isLoggedIn) => [
   { to: "/", label: "Overview" },
   { to: "/facility-finder", label: "Live Map" },
-  { to: "/dashboard", label: "Dashboard" },
+  ...(isLoggedIn
+    ? [
+        { to: "/dashboard", label: "Dashboard" },
+        { to: "/family-passport", label: "Family Passport" },
+        { to: "/credit-system", label: "Credits" },
+      ]
+    : []),
 ];
 
 const Navbar = () => {
@@ -56,7 +62,7 @@ const Navbar = () => {
         </div>
 
         <nav className="navbar-links" aria-label="Primary">
-          {navLinks.map((link) => {
+          {navLinks(isLoggedIn).map((link) => {
             const isActive = location.pathname === link.to;
             return (
               <motion.div
